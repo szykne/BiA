@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktywne Notatki: Angular i Bootstrap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Spokojna Harmonia (Biel, Szarości, Akcent Indygo) -->
+    <!-- Application Structure Plan: Zaktualizowana struktura z poprawkami UX. Zakładki pozostają bez zmian. Poprawiono logikę interakcji w sekcji Angular CLI (visual feedback dla aktywnego przycisku) oraz w sekcji Bootstrap Grid (poprawne mapowanie klas Bootstrap na style wizualne Tailwind, aby symulacja była wierna). -->
+    <!-- Visualization & Content Choices: 
+        ... (zachowane z poprzedniej wersji)
+        4. Siatka Bootstrap (Grid): Cel: Demonstracja. Metoda: Wizualny demonstrator. FIX: Teraz JS mapuje logiczne klasy Bootstrapa (np. col-4) na fizyczne szerokości CSS (width: 33.33%), aby wizualizacja działała bez ładowania biblioteki Bootstrap, symulując jej zachowanie.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+            background-color: #eef2ff; /* indigo-50 */
+        }
+        .tab-button:not(.active):hover {
+            border-color: #9ca3af; /* gray-400 */
+            background-color: #f9fafb; /* gray-50 */
+        }
+        .content-panel {
+            display: none;
+        }
+        .content-panel.active {
+            display: block;
+        }
+        .cli-button {
+            transition: all 0.2s ease;
+        }
+        .cli-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        /* Style dla aktywnego przycisku CLI */
+        .cli-button.active-cli {
+            background-color: #6366f1; /* indigo-500 */
+            color: white;
+            border-color: transparent;
+            font-weight: 600;
+        }
+        /* Style dla nieaktywnego przycisku CLI */
+        .cli-button.inactive-cli {
+            background-color: #374151; /* gray-700 */
+            color: white;
+        }
+        
+        .file-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .file-item:hover {
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        .breakpoint-row {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .breakpoint-row:hover {
+            background-color: #f9fafb; /* gray-50 */
+        }
+        .breakpoint-row.active {
+            background-color: #eef2ff; /* indigo-50 */
+            font-weight: 600;
+        }
+        .grid-col {
+            transition: all 0.3s ease-in-out;
+            /* Dodajemy minimalną wysokość, żeby puste divy były widoczne */
+            min-height: 80px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <div class="container max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold text-center text-indigo-700">Interaktywne Notatki do Sprawdzianu</h1>
+            <p class="text-lg text-center text-gray-600 mt-2">Angular i Bootstrap</p>
+        </header>
+
+        <!-- Nawigacja zakładek -->
+        <nav class="flex justify-center space-x-2 sm:space-x-4 mb-8" id="tab-nav">
+            <button class="tab-button active text-sm sm:text-base font-medium py-3 px-4 sm:px-6 rounded-lg border-b-4 border-transparent" data-tab="teoria">
+                Teoria Ogólna
+            </button>
+            <button class="tab-button text-sm sm:text-base font-medium py-3 px-4 sm:px-6 rounded-lg border-b-4 border-transparent" data-tab="angular">
+                Framework Angular
+            </button>
+            <button class="tab-button text-sm sm:text-base font-medium py-3 px-4 sm:px-6 rounded-lg border-b-4 border-transparent" data-tab="bootstrap">
+                Biblioteka Bootstrap
+            </button>
+        </nav>
+
+        <!-- Panele treści -->
+        <main id="tab-content">
+
+            <!-- Zakładka: Teoria Ogólna -->
+            <section id="teoria" class="content-panel active">
+                <p class="text-base text-gray-700 mb-6 max-w-3xl mx-auto text-center">
+                    To jest sekcja wprowadzająca, która zawiera podstawowe definicje i koncepcje ze świata aplikacji internetowych. Kliknij na dowolny element, aby rozwinąć jego definicję lub porównanie.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Karta: Definicje -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-4">Podstawowe definicje</h3>
+                        <div class="space-y-3" id="definitions-list">
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>Aplikacja Webowa vs Strona WWW</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100">
+                                    <p><strong>Aplikacja Webowa:</strong> Interaktywny program (np. zakupy, logowanie) działający na serwerze, bez instalacji.</p>
+                                    <p><strong>Strona WWW:</strong> Głównie statyczna treść informacyjna.</p>
+                                </div>
+                            </details>
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>Framework vs Biblioteka</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100">
+                                    <p><strong>Framework:</strong> Gotowy szkielet aplikacji narzucający zasady (np. Angular, Django). Mówi: "To my dzwonimy do Ciebie".</p>
+                                    <p><strong>Biblioteka:</strong> Zbiór gotowych funkcji do wykorzystania (np. React). Programista decyduje, kiedy jej użyć.</p>
+                                </div>
+                            </details>
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>Front-End vs Back-End</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100">
+                                    <p><strong>Front-End:</strong> Warstwa wizualna widoczna dla użytkownika w przeglądarce.</p>
+                                    <p><strong>Back-End:</strong> Logika biznesowa, bazy danych i autoryzacja działające na serwerze.</p>
+                                </div>
+                            </details>
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>SPA (Single Page Application)</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100">
+                                    <p>Aplikacja działająca na jednej stronie, przeładowująca tylko fragmenty treści (np. Gmail).</p>
+                                </div>
+                            </details>
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>Nierelacyjne bazy danych (NoSQL)</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100">
+                                    <p>Nie korzystają z tabel i relacji SQL. Przechowują dane w dokumentach, parach klucz-wartość itp. (np. MongoDB, Redis). Często szybsze w specyficznych zastosowaniach.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- Karta: Zalety i Wady Aplikacji Webowych -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-4">Aplikacja Webowa: +/-</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <h4 class="font-semibold text-green-600">Zalety:</h4>
+                                <ul class="list-disc list-inside text-gray-600 ml-2">
+                                    <li>Dostęp z każdego urządzenia z internetem</li>
+                                    <li>Brak konieczności instalacji i aktualizacji</li>
+                                    <li>Łatwe skalowanie i utrzymanie</li>
+                                    <li>Działa na różnych systemach</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-red-600">Wady:</h4>
+                                <ul class="list-disc list-inside text-gray-600 ml-2">
+                                    <li>Wymaga internetu</li>
+                                    <li>Wolniejsza niż aplikacja natywna</li>
+                                    <li>Ograniczony dostęp do sprzętu</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Zakładka: Angular -->
+            <section id="angular" class="content-panel">
+                <p class="text-base text-gray-700 mb-6 max-w-3xl mx-auto text-center">
+                    Ta sekcja zawiera kluczowe informacje na temat frameworka Angular. Możesz tu interaktywnie sprawdzić polecenia CLI oraz zapoznać się ze strukturą plików projektu.
+                </p>
+
+                <!-- Kluczowe informacje o Angularze -->
+                <div class="bg-white p-6 rounded-xl shadow-lg mb-6">
+                    <h3 class="text-xl font-semibold text-indigo-700 mb-4">Angular w pigułce</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                        <li>Jeden z najpopularniejszych frameworków frontendowych.</li>
+                        <li>Napisany w <strong>TypeScript</strong> (nadzbiór JavaScriptu).</li>
+                        <li>Do stworzenia projektu wymagane są <strong>Node.js</strong> (środowisko uruchomieniowe) oraz <strong>NPM</strong> (menedżer pakietów).</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Interaktywne CLI -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-4">Eksplorator Angular CLI</h3>
+                        <p class="text-sm text-gray-600 mb-4">Kliknij na polecenie, aby zobaczyć jego opis z notatek:</p>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4" id="cli-buttons">
+                            <!-- Buttony teraz korzystają z klas 'active-cli' i 'inactive-cli' zarządzanych przez JS -->
+                            <button data-info="Instaluje globalnie Angular CLI: npm install -g @angular/cli" class="cli-button active-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">npm install</button>
+                            <button data-info="Tworzy nowy projekt (generuje strukturę folderów). Alias: n" class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng new</button>
+                            <button data-info="Uruchamia aplikację przy użyciu wbudowanego serwera (na localhost:4200). Alias: s" class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng serve</button>
+                            <button data-info="Kompiluje aplikację (pliki wynikowe) do folderu 'dist'. Alias: b" class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng build</button>
+                            <button data-info="Tworzy pliki uzupełniające (np. komponenty, serwisy). Alias: g" class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng generate</button>
+                            <button data-info="Przeprowadza testy jednostkowe. Alias: t" class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng test</button>
+                            <button data-info="Wdraża aplikację u dostawcy hostingu. Alias: d" class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng deploy</button>
+                            <button data-info="Aktualizuje Angulara do najnowszej stabilnej wersji." class="cli-button inactive-cli py-2 px-4 rounded-lg font-mono text-sm shadow-md">ng update</button>
+                        </div>
+
+                        <div id="cli-output" class="bg-gray-800 text-white font-mono p-4 rounded-lg h-32 overflow-y-auto">
+                            <span class="text-green-400">$ npm install -g @angular/cli</span><br><span class="text-gray-300">Instaluje globalnie Angular CLI.</span>
+                        </div>
+                    </div>
+
+                    <!-- Struktura plików -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-4">Struktura folderu `src`</h3>
+                        <p class="text-sm text-gray-600 mb-4">Kliknij na plik lub folder, aby zobaczyć jego rolę:</p>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <div class="font-mono text-sm space-y-2" id="file-structure">
+                                <div class="file-item p-1 rounded" data-info="Główny folder zawierający kod aplikacji (komponenty, moduły, serwisy).">
+                                    <span class="text-blue-600">&#128193;</span> app/
+                                </div>
+                                <div class="file-item p-1 rounded" data-info="Miejsce na pliki statyczne (obrazy, fonty, dodatkowe zasoby).">
+                                    <span class="text-blue-600">&#128193;</span> assets/
+                                </div>
+                                <div class="file-item p-1 rounded" data-info="Ikonka wyświetlana w zakładce przeglądarki.">
+                                    <span class="text-gray-500">&#128443;</span> favicon.ico
+                                </div>
+                                <div class="file-item p-1 rounded" data-info="Główny statyczny plik HTML. Angular umieszcza tu aplikację (w znaczniku <app-root>).">
+                                    <span class="text-orange-500">&#128452;</span> index.html
+                                </div>
+                                <div class="file-item p-1 rounded" data-info="Punkt startowy aplikacji. Bootstrapuje (uruchamia) główny moduł Angulara.">
+                                    <span class="text-yellow-500">&#128452;</span> main.ts
+                                </div>
+                                <div class="file-item p-1 rounded" data-info="Globalny plik stylów CSS stosowany w całej aplikacji.">
+                                    <span class="text-blue-500">&#128452;</span> styles.css
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="file-info" class="bg-indigo-50 text-indigo-800 p-4 rounded-lg mt-4 h-28 overflow-y-auto">
+                            Wybierz plik lub folder...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Zakładka: Bootstrap -->
+            <section id="bootstrap" class="content-panel">
+                <p class="text-base text-gray-700 mb-6 max-w-3xl mx-auto text-center">
+                    Wszystko o bibliotece Bootstrap. Zapoznaj się z jej definicją, sposobami podłączenia oraz interaktywnie przetestuj działanie siatki (Grid System) i poznaj breakpointy.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Definicja i podłączenie -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-4">Bootstrap: Definicja i Podłączenie</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2 mb-4">
+                            <li>Biblioteka CSS (korzysta też z JS) ułatwiająca tworzenie GUI i RWD (stron responsywnych).</li>
+                            <li>Bazuje na gotowych rozwiązaniach HTML i CSS.</li>
+                            <li>Służy do stylowania m.in. tekstów, formularzy, przycisków, nawigacji.</li>
+                        </ul>
+
+                        <h4 class="font-semibold text-gray-800 mb-2">Sposoby podłączenia:</h4>
+                        <div class="space-y-3">
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>Lokalne podłączenie plików</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100 font-mono text-sm">
+                                    <p>&lt;link rel="stylesheet" href="css/bootstrap.css"&gt;</p>
+                                    <p>&lt;script src="js/bootstrap.bundle.js"&gt;&lt;/script&gt;</p>
+                                    <p class="mt-1 text-xs text-gray-500 not-mono">*Arkusz Bootstrap podpinamy jako pierwszy (przed własnymi stylami).</p>
+                                </div>
+                            </details>
+                            <details class="group">
+                                <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                                    <span>CDN (Content Delivery Network)</span>
+                                    <span class="text-indigo-500 group-open:rotate-180 transition-transform duration-200">&#9660;</span>
+                                </summary>
+                                <div class="text-gray-600 mt-2 pl-2 border-l-2 border-indigo-100">
+                                    <p>Sieć serwerów na świecie przechowująca kopie plików (skryptów, obrazów). Podpinamy link URL do zasobu.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- Siatka (Grid) -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-indigo-700 mb-4">Siatka (Grid System) - 12 Kolumn</h3>
+                        <p class="text-sm text-gray-600 mb-4">Siatka składa się z 12 kolumn. Kliknij przyciski, aby zobaczyć, jak klasy `.col-` dzielą przestrzeń w jednym rzędzie.</p>
+                        
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <!-- Poprawione id i klasy dla spójności -->
+                            <button data-col="col-12" class="grid-btn flex-1 bg-indigo-500 text-white py-2 px-3 rounded-lg text-sm shadow-md hover:bg-indigo-600 transition">.col-12</button>
+                            <button data-col="col-6" class="grid-btn flex-1 bg-indigo-500 text-white py-2 px-3 rounded-lg text-sm shadow-md hover:bg-indigo-600 transition">.col-6</button>
+                            <button data-col="col-4" class="grid-btn flex-1 bg-indigo-500 text-white py-2 px-3 rounded-lg text-sm shadow-md hover:bg-indigo-600 transition">.col-4</button>
+                            <button data-col="col-3" class="grid-btn flex-1 bg-indigo-500 text-white py-2 px-3 rounded-lg text-sm shadow-md hover:bg-indigo-600 transition">.col-3</button>
+                        </div>
+
+                        <div class="w-full bg-gray-100 p-2 rounded-lg">
+                            <div class="flex flex-wrap" id="grid-demo-container">
+                                <!-- Kolumny będą dodawane przez JS -->
+                            </div>
+                        </div>
+                        <p id="grid-demo-info" class="text-center text-sm font-medium text-gray-700 mt-2 h-4"></p>
+                    </div>
+                </div>
+
+                <!-- Breakpoints -->
+                <div class="bg-white p-6 rounded-xl shadow-lg mt-6">
+                    <h3 class="text-xl font-semibold text-indigo-700 mb-4">Breakpoints (Progi Zmian)</h3>
+                    <p class="text-sm text-gray-600 mb-4">Bootstrap definiuje 6 szerokości ekranu. Kliknij na wiersz, aby zobaczyć szczegóły.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="p-3 font-semibold text-sm text-gray-700 border-b">Rozmiar</th>
+                                        <th class="p-3 font-semibold text-sm text-gray-700 border-b">Infix Klasy</th>
+                                        <th class="p-3 font-semibold text-sm text-gray-700 border-b">Szerokość</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="breakpoints-table">
+                                    <tr class="breakpoint-row" data-size="Extra small" data-class=".col-" data-width="< 576 px">
+                                        <td class="p-3 border-b border-gray-100">Extra small</td>
+                                        <td class="p-3 border-b border-gray-100 font-mono">.col-</td>
+                                        <td class="p-3 border-b border-gray-100">&lt; 576px</td>
+                                    </tr>
+                                    <tr class="breakpoint-row" data-size="Small" data-class=".col-sm-" data-width="≥ 576 px">
+                                        <td class="p-3 border-b border-gray-100">Small</td>
+                                        <td class="p-3 border-b border-gray-100 font-mono">.col-sm-</td>
+                                        <td class="p-3 border-b border-gray-100">≥ 576px</td>
+                                    </tr>
+                                    <tr class="breakpoint-row" data-size="Medium" data-class=".col-md-" data-width="≥ 768 px">
+                                        <td class="p-3 border-b border-gray-100">Medium</td>
+                                        <td class="p-3 border-b border-gray-100 font-mono">.col-md-</td>
+                                        <td class="p-3 border-b border-gray-100">≥ 768px</td>
+                                    </tr>
+                                    <tr class="breakpoint-row" data-size="Large" data-class=".col-lg-" data-width="≥ 992 px">
+                                        <td class="p-3 border-b border-gray-100">Large</td>
+                                        <td class="p-3 border-b border-gray-100 font-mono">.col-lg-</td>
+                                        <td class="p-3 border-b border-gray-100">≥ 992px</td>
+                                    </tr>
+                                    <tr class="breakpoint-row" data-size="Extra large" data-class=".col-xl-" data-width="≥ 1200 px">
+                                        <td class="p-3 border-b border-gray-100">Extra large</td>
+                                        <td class="p-3 border-b border-gray-100 font-mono">.col-xl-</td>
+                                        <td class="p-3 border-b border-gray-100">≥ 1200px</td>
+                                    </tr>
+                                    <tr class="breakpoint-row" data-size="Extra extra large" data-class=".col-xxl-" data-width="≥ 1400 px">
+                                        <td class="p-3 border-b border-gray-100">Extra extra large</td>
+                                        <td class="p-3 border-b border-gray-100 font-mono">.col-xxl-</td>
+                                        <td class="p-3 border-b border-gray-100">≥ 1400px</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="breakpoint-info" class="bg-indigo-50 p-6 rounded-lg shadow-inner">
+                            <h4 class="text-lg font-semibold text-indigo-800 mb-2">Wybierz wiersz</h4>
+                            <p class="text-indigo-700">Wybierz wiersz z tabeli po lewej, aby zobaczyć szczegóły i logikę klas.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Logika zakładek (bez zmian)
+            const tabNav = document.getElementById('tab-nav');
+            const tabContent = document.getElementById('tab-content');
+            const tabButtons = tabNav.querySelectorAll('.tab-button');
+            const contentPanels = tabContent.querySelectorAll('.content-panel');
+
+            tabNav.addEventListener('click', (e) => {
+                const clickedButton = e.target.closest('.tab-button');
+                if (!clickedButton) return;
+
+                const tabId = clickedButton.dataset.tab;
+
+                tabButtons.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.tab === tabId);
+                });
+
+                contentPanels.forEach(panel => {
+                    panel.classList.toggle('active', panel.id === tabId);
+                });
+            });
+
+            // Logika Angular CLI - ZAKTUALIZOWANA
+            const cliButtonsContainer = document.getElementById('cli-buttons');
+            const cliButtons = cliButtonsContainer.querySelectorAll('.cli-button'); // Pobieramy wszystkie przyciski
+            const cliOutput = document.getElementById('cli-output');
+            
+            cliButtonsContainer.addEventListener('click', (e) => {
+                const clickedButton = e.target.closest('.cli-button');
+                if (!clickedButton) return;
+
+                // Reset wszystkich przycisków
+                cliButtons.forEach(btn => {
+                    btn.classList.remove('active-cli');
+                    btn.classList.add('inactive-cli');
+                });
+
+                // Ustawienie aktywnego przycisku
+                clickedButton.classList.remove('inactive-cli');
+                clickedButton.classList.add('active-cli');
+
+                const info = clickedButton.dataset.info;
+                const command = clickedButton.textContent;
+                cliOutput.innerHTML = `<span class="text-green-400">$ ${command}</span><br><span class="text-gray-300">${info}</span>`;
+            });
+
+            // Logika Struktury Plików (bez zmian)
+            const fileStructure = document.getElementById('file-structure');
+            const fileInfo = document.getElementById('file-info');
+            fileStructure.addEventListener('click', (e) => {
+                const clickedItem = e.target.closest('.file-item');
+                if (!clickedItem) return;
+                
+                const info = clickedItem.dataset.info;
+                fileInfo.textContent = info;
+            });
+
+            // Logika Siatki Bootstrap - ZAKTUALIZOWANA
+            const gridBtnContainer = document.querySelector('.flex-wrap.gap-2.mb-4');
+            const gridDemoContainer = document.getElementById('grid-demo-container');
+            const gridDemoInfo = document.getElementById('grid-demo-info');
+
+            const updateGrid = (colClass) => {
+                let colsToShow = 0;
+                let infoText = '';
+                let widthClass = ''; // Klasa Tailwind odpowiadająca szerokości
+
+                switch(colClass) {
+                    case 'col-12': 
+                        colsToShow = 1; 
+                        widthClass = 'w-full'; // 100%
+                        infoText = 'Jeden element .col-12 zajmuje całe 12 kolumn (100% szerokości).'; 
+                        break;
+                    case 'col-6': 
+                        colsToShow = 2; 
+                        widthClass = 'w-1/2'; // 50%
+                        infoText = 'Dwa elementy .col-6 zajmują po 6 kolumn (50% szerokości każdy).'; 
+                        break;
+                    case 'col-4': 
+                        colsToShow = 3; 
+                        widthClass = 'w-1/3'; // 33.333%
+                        infoText = 'Trzy elementy .col-4 zajmują po 4 kolumny (33% szerokości każdy).'; 
+                        break;
+                    case 'col-3': 
+                        colsToShow = 4; 
+                        widthClass = 'w-1/4'; // 25%
+                        infoText = 'Cztery elementy .col-3 zajmują po 3 kolumny (25% szerokości każdy).'; 
+                        break;
+                }
+
+                gridDemoContainer.innerHTML = '';
+                for (let i = 0; i < colsToShow; i++) {
+                    const colEl = document.createElement('div');
+                    // Używamy widthClass zamiast klasy bootstrapowej, aby Tailwind poprawnie nadał szerokość
+                    colEl.className = `grid-col ${widthClass} p-4 bg-indigo-300 border border-indigo-400 text-center text-sm font-medium text-indigo-800`;
+                    colEl.textContent = `.${colClass}`;
+                    gridDemoContainer.appendChild(colEl);
+                }
+                gridDemoInfo.textContent = infoText;
+            };
+
+            gridBtnContainer.addEventListener('click', (e) => {
+                const clickedButton = e.target.closest('.grid-btn');
+                if (!clickedButton) return;
+                updateGrid(clickedButton.dataset.col);
+            });
+            
+            updateGrid('col-4'); // Domyślny widok
+
+            // Logika Tabeli Breakpoints (bez zmian)
+            const breakpointsTable = document.getElementById('breakpoints-table');
+            const breakpointInfo = document.getElementById('breakpoint-info');
+            breakpointsTable.addEventListener('click', (e) => {
+                const clickedRow = e.target.closest('.breakpoint-row');
+                if (!clickedRow) return;
+                
+                breakpointsTable.querySelectorAll('.breakpoint-row').forEach(row => row.classList.remove('active'));
+                clickedRow.classList.add('active');
+
+                const size = clickedRow.dataset.size;
+                const bClass = clickedRow.dataset.class;
+                const width = clickedRow.dataset.width;
+
+                let logic = `Ustawienie klasy z tym infixem (np. <code>.col-md-4</code>) aplikuje styl dla ekranów o szerokości ${width} <strong>i wszystkich większych</strong>, chyba że zostanie nadpisane przez większy breakpoint (np. <code>.col-lg-3</code>).`;
+                if (bClass === '.col-') {
+                    logic = `To jest domyślny breakpoint dla najmniejszych ekranów. Klasy bez infixa (np. <code>.col-6</code>) aplikują się na wszystkich rozmiarach, chyba że zostaną nadpisane.`;
+                }
+
+                breakpointInfo.innerHTML = `
+                    <h4 class="text-lg font-semibold text-indigo-800 mb-2">${size} (<code class="text-sm">${width}</code>)</h4>
+                    <p class="text-indigo-700 mb-2"><strong>Infix klasy:</strong> <code class="text-sm">${bClass}*</code></p>
+                    <p class="text-indigo-700 text-sm">${logic}</p>
+                `;
+            });
+
+        });
+    </script>
+</body>
+</html>
